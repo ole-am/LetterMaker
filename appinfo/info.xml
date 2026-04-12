@@ -27,7 +27,7 @@ Checkout the GitHub-Repository https://github.com/ole-am/LetterMaker or the Admi
     <category>office</category>
     <website>https://github.com/ole-am/LetterMaker</website>
     <bugs>https://github.com/ole-am/LetterMaker/issues</bugs>
-    <screenshot small-thumbnail="https://raw.githubusercontent.com/ole-am/LetterMaker/refs/heads/main/screenshot-user-thumbnail.png">https://raw.githubusercontent.com/ole-am/LetterMaker/refs/heads/main/screenshot-user.png</screenshot>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/ole-am/LetterMaker/refs/heads/main/screenshot-user-thumbnail.png">https://raw.githubusercontent.com/ole-am/LetterMaker/refs/heads/main/screenshot-user-thumbnail.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/ole-am/LetterMaker/refs/heads/main/screenshot-admin-1.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/ole-am/LetterMaker/refs/heads/main/screenshot-admin-2.png</screenshot>
     <dependencies>
