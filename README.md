@@ -12,6 +12,27 @@ An easy-to-use Nextcloud app for creating letters and envelopes using custom tem
 - Nextcloud **31+**
 - Composer
 - Node.js + npm
+  
+## Manual installation
+1. Clone this repository into your Nextcloud `apps/` directory as `lettermaker`:
+```bash
+   git clone https://github.com/ole-am/LetterMaker.git lettermaker
+```
+2. Install JS dependencies and build the frontend assets:
+```bash
+   cd lettermaker
+   npm install
+   npm run build
+```
+3. Install PHP dependencies via Composer:
+```bash
+   composer install --no-dev
+```
+4. Enable the app in Nextcloud, either via the web UI under
+   **Settings > Apps**, or via `occ`:
+```bash
+   php occ app:enable lettermaker
+```
 
 ## Usage
 1. Open **LetterMaker** in Nextcloud.
