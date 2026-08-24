@@ -5,9 +5,12 @@ export function useDocumentPrint({
     form,
     editor,
     templates,
+    letterTemplates,
     stamp,
 }) {
     const modal = ref(false)
+    const templatePickerOpen = ref(false)
+    const previewFields = ref({})
 
     function closeMissingFieldsModal() {
         modal.value = false
@@ -17,8 +20,8 @@ export function useDocumentPrint({
         modal.value = true
     }
 
-    async function downloadPdf(templateName) {
-        const fields = {
+    function buildLetterFields() {
+        return {
             recipient_name: form.recipient_name.value,
             recipient_info: form.recipient_info.value,
             recipient_street: form.recipient_street.value,
@@ -33,14 +36,19 @@ export function useDocumentPrint({
             subject: form.subject.value,
             lettertext: editor.lettertext.value,
             lettertext_html: editor.lettertext_html.value,
-            template_name: templateName,
         }
+    }
 
+    async function downloadPdf(templateName) {
         await downloadGeneratedLetterPdf({
-            fields,
+            fields: { ...buildLetterFields(), template_name: templateName },
             stampFile: stamp.stamp_file.value,
             filename: `Letter_${form.recipient_name.value}_${form.formattedDate.value}.pdf`,
         })
+    }
+
+    function closeTemplatePicker() {
+        templatePickerOpen.value = false
     }
 
     async function printLetter() {
@@ -51,7 +59,13 @@ export function useDocumentPrint({
             openMissingFieldsModal()
             return
         }
-        await downloadPdf('letter')
+        previewFields.value = buildLetterFields()
+        templatePickerOpen.value = true
+    }
+
+    async function confirmPrintLetter() {
+        await downloadPdf(letterTemplates.selected_letter_template.value || 'letter')
+        templatePickerOpen.value = false
     }
 
     async function printEnvelope() {
@@ -63,11 +77,15 @@ export function useDocumentPrint({
         const templateName = templates.selected_envelope_template.value
         await downloadPdf(templateName)
     }
-    
+
     return {
         modal,
         closeMissingFieldsModal,
+        templatePickerOpen,
+        previewFields,
+        closeTemplatePicker,
         printLetter,
+        confirmPrintLetter,
         printEnvelope,
     }
 }

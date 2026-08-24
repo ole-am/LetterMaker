@@ -2,6 +2,8 @@
 
 namespace OCA\LetterMaker\Service;
 
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 
 class PdfService
@@ -37,15 +39,18 @@ class PdfService
             $stampPath = $stampInfo['path'] ?? null;
             $cleanupStamp = $stampInfo['cleanup'] ?? false;
 
-            $mpdf = new Mpdf([
-                'mode' => 'utf-8',
-                'format' => $this->templateService->getTemplateFormat($templateName),
-                'margin_left' => 0,
-                'margin_right' => 0,
-                'margin_top' => 0,
-                'margin_bottom' => 0,
-                'tempDir' => $tempDir,
-            ]);
+            $mpdf = new Mpdf(array_merge(
+                $this->getFontConfig(),
+                [
+                    'mode' => 'utf-8',
+                    'format' => $this->templateService->getTemplateFormat($templateName),
+                    'margin_left' => 0,
+                    'margin_right' => 0,
+                    'margin_top' => 0,
+                    'margin_bottom' => 0,
+                    'tempDir' => $tempDir,
+                ]
+            ));
 
             $html = $this->templateRendererService->render($data, $templateName);
             $mpdf->WriteHTML($html);
@@ -61,5 +66,40 @@ class PdfService
             }
             $this->tempDirService->deleteTempDir($tempFolderName);
         }
+    }
+
+    private function getFontConfig(): array
+    {
+        $fontDir = dirname(__DIR__) . '/Fonts';
+
+        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $defaultFontConfig = (new FontVariables())->getDefaults();
+
+        return [
+            'fontDir' => array_merge($defaultConfig['fontDir'], [
+                $fontDir . '/SourceSans3',
+                $fontDir . '/WorkSans',
+                $fontDir . '/LibreFranklin',
+                $fontDir . '/LiberationSans',
+            ]),
+            'fontdata' => $defaultFontConfig['fontdata'] + [
+                'sourcesans3' => [
+                    'R' => 'SourceSans3-Regular.ttf',
+                    'B' => 'SourceSans3-SemiBold.ttf',
+                ],
+                'worksans' => [
+                    'R' => 'WorkSans-Regular.ttf',
+                    'B' => 'WorkSans-SemiBold.ttf',
+                ],
+                'librefranklin' => [
+                    'R' => 'LibreFranklin-Regular.ttf',
+                    'B' => 'LibreFranklin-SemiBold.ttf',
+                ],
+                'liberationsans' => [
+                    'R' => 'LiberationSans-Regular.ttf',
+                    'B' => 'LiberationSans-Bold.ttf',
+                ],
+            ],
+        ];
     }
 }

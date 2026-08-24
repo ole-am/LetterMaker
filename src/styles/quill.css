@@ -27,6 +27,29 @@
     border: 1px solid #b3b3b3;
     border-bottom-left-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Vue-teleported Signature control. Positioned relative to .letter-editor-wrap
+   as a sibling of Quill's toolbar (not a child of it) and overlaid on its
+   top-right corner: Quill's own toolbar CSS (.ql-snow.ql-toolbar button)
+   unconditionally restyles every <button> nested *inside* the toolbar
+   (fixed 28x24 size, float, no background) and is more specific than
+   Nextcloud's own button styles, which would squash/clip the control if it
+   lived inside the toolbar DOM. See useLetterEditor.js for where the slot
+   element is created. */
+.letter-editor-wrap {
+    position: relative;
+}
+.signature-toolbar-slot {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
 }
 
 .ql-container.ql-snow {
@@ -39,4 +62,12 @@
 
 .quill-editor div[contenteditable=true] {
     margin-top: 0 !important;
+}
+
+/* Safety net: any image without explicit width/height (e.g. pasted content)
+   never overflows the editor, even before the signature insert logic has
+   set explicit dimensions. */
+.quill-editor .ql-editor img {
+    max-width: 100%;
+    height: auto;
 }

@@ -1,6 +1,22 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
+export async function previewLetterTemplate({ fields, templateName }) {
+    const payload = new FormData()
+
+    Object.entries(fields).forEach(([key, value]) => {
+        payload.append(key, value ?? '')
+    })
+    payload.append('template_name', templateName ?? '')
+
+    const response = await axios.post(
+        generateUrl('/apps/lettermaker/api/templates/preview'),
+        payload,
+    )
+
+    return response.data?.html ?? ''
+}
+
 export async function downloadGeneratedLetterPdf({ fields, stampFile, filename }) {
     const payload = new FormData()
 

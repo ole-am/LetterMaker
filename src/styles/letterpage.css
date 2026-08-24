@@ -26,6 +26,59 @@
     min-height: 1px;
 }
 
+.sender_heading_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: calc(var(--default-grid-baseline, 4px) * 2);
+}
+
+.sender_heading_row h4 {
+    margin: 0;
+}
+
+.sender-preset-trigger-icon {
+    position: relative;
+    display: inline-flex;
+}
+
+/* One of the few custom-CSS exceptions called for by the design: NcActions
+   has no built-in "unsaved changes" affordance for its trigger icon. */
+.sender-preset-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-error);
+    border: 2px solid var(--color-main-background);
+}
+
+/* The other explicit exception: the preset preview card inside the "Sender"
+   NcActions menu has no equivalent NcVue component. */
+.sender-preset-preview {
+    background: var(--color-background-hover);
+    border-radius: var(--border-radius-element);
+    padding: calc(var(--default-grid-baseline, 4px) * 3) calc(var(--default-grid-baseline, 4px) * 3.5);
+    margin: calc(var(--default-grid-baseline, 4px)) calc(var(--default-grid-baseline, 4px)) calc(var(--default-grid-baseline, 4px) * 2);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--color-text-maxcontrast);
+}
+
+.sender-preset-preview-name {
+    font-weight: 700;
+    color: var(--color-main-text);
+}
+
+/* NcActionButton has no destructive/error variant, so the "Delete …" entries
+   get their error styling here instead. */
+.action-danger {
+    color: var(--color-error);
+}
+
 .subject_left_column {
     display: grid;
     gap: calc(var(--default-grid-baseline, 4px) * 3);
@@ -51,6 +104,12 @@
     gap: calc(var(--default-grid-baseline, 4px) * 3);
     align-items: center;
     flex-wrap: wrap;
+}
+
+.letter_actions_letter {
+    display: flex;
+    gap: calc(var(--default-grid-baseline, 4px) * 2);
+    align-items: center;
 }
 
 .letter_actions_right {
@@ -81,6 +140,111 @@
     min-width: 220px;
 }
 
+/* Template preview thumbnail: fixed-aspect (A4) box showing a scaled-down
+   sandboxed iframe render of the actual template, used both as the small
+   list thumbnails and the large preview in PrintTemplateDialog. */
+.template-preview-frame {
+    position: relative;
+    aspect-ratio: 1 / 1.414;
+    overflow: hidden;
+    border-radius: 2px;
+    border: 1px solid var(--color-border);
+    background: var(--color-main-background);
+    flex: none;
+}
+
+.template-preview-frame-iframe {
+    display: block;
+    border: 0;
+    transform-origin: top left;
+    pointer-events: none;
+}
+
+.template-preview-frame-skeleton {
+    position: absolute;
+    inset: 0;
+    background: var(--color-background-hover);
+}
+
+.print-template-dialog .print-template-dialog-body {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: calc(var(--default-grid-baseline, 4px) * 4);
+    min-height: 0;
+}
+
+.print-template-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--default-grid-baseline, 4px) * 2);
+    max-height: min(430px, 60vh);
+    overflow-y: auto;
+    padding-right: calc(var(--default-grid-baseline, 4px));
+}
+
+.print-template-item {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--default-grid-baseline, 4px) * 2.5);
+    padding: calc(var(--default-grid-baseline, 4px) * 2);
+    border-radius: var(--border-radius-element, 8px);
+    border: 2px solid var(--color-border);
+    background: var(--color-main-background);
+    color: var(--color-main-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.print-template-item:hover {
+    border-color: var(--color-primary-element);
+}
+
+.print-template-item--selected {
+    border-color: var(--color-primary-element);
+    background: var(--color-primary-element-light);
+}
+
+.print-template-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.print-template-item-name {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.print-template-item--selected .print-template-item-name {
+    color: var(--color-primary-element);
+}
+
+.print-template-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--default-grid-baseline, 4px) * 3);
+    background: var(--color-background-hover);
+    border-radius: var(--border-radius-element, 8px);
+    padding: calc(var(--default-grid-baseline, 4px) * 5);
+}
+
+.print-template-stage .template-preview-frame {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .16);
+}
+
+.print-template-stage-caption {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
 @media (max-width: 720px) {
     .address_form {
         grid-template-columns: 1fr;
@@ -104,8 +268,12 @@
         display: contents;
     }
 
-    .letter_actions_print {
-        justify-self: start;
+    .letter_actions_letter {
+        grid-column: 1 / -1;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
     }
 
     .letter_actions_stamp {
@@ -123,5 +291,13 @@
     .envelope_type_select {
         width: auto;
         flex: 1 1 auto;
+    }
+
+    .print-template-dialog .print-template-dialog-body {
+        grid-template-columns: 1fr;
+    }
+
+    .print-template-list {
+        max-height: 260px;
     }
 }

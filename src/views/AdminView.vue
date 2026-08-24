@@ -10,13 +10,59 @@
 
 
             <h4>{{ t('lettermaker', 'Letters') }}</h4>
+
+            <ul class="template-list">
+                <li
+                    v-for="template in letterTemplates"
+                    :key="template.id"
+                    class="template-list__item">
+                    <div class="template-list__meta">
+                        <strong>{{ template.name }}</strong>
+                    </div>
+                    <div class="template-list__actions">
+                        <NcButton
+                            variant="primary"
+                            :aria-label="t('lettermaker', 'Download template')"
+                            @click="downloadTemplateFile(template)">
+                            <template #icon>
+                                <svg
+                                    class="template-delete-icon"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true">
+                                    <path
+                                        fill="currentColor"
+                                        d="M5 20h14v-2H5v2zM11 4h2v8h3l-4 4-4-4h3V4z" />
+                                </svg>
+                            </template>
+                        </NcButton>
+                        <NcButton
+                            variant="error"
+                            :aria-label="t('lettermaker', 'Delete template')"
+                            :disabled="!canDeleteTemplate(template)"
+                            @click="openDeleteTemplateDialog(template)">
+                            <template #icon>
+                                <svg
+                                    class="template-delete-icon"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true">
+                                    <path
+                                        fill="currentColor"
+                                        d="M9 3h6l1 1h5v2H3V4h5l1-1zm-3 5h12v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8zm3 2v9h2v-9H9zm4 0v9h2v-9h-2z" />
+                                </svg>
+                            </template>
+                        </NcButton>
+                    </div>
+                </li>
+            </ul>
             <input
                 ref="letterTemplateFileInput"
                 type="file"
                 accept=".html,text/html"
                 class="hidden-file-input"
                 @change="handleLetterTemplateFile">
-            <NcButton :disabled="uploadInProgress" @click="openLetterTemplateFilePicker">{{ t('lettermaker', 'Replace template') }}</NcButton>
+            <NcButton variant="primary" :disabled="uploadInProgress" @click="openLetterTemplateFilePicker">
+                {{ t('lettermaker', 'Upload letter template') }}
+            </NcButton>
 
             <div class="heading-row">
                 <h4>{{ t('lettermaker', 'Envelopes') }}</h4>
@@ -33,10 +79,10 @@
                     class="template-list__item">
                     <div class="template-list__meta">
                         <strong>{{ template.name }}</strong>
-                        <span>{{ template.filename }}</span>
                     </div>
                     <div class="template-list__actions">
                         <NcButton
+                            variant="primary"
                             :aria-label="t('lettermaker', 'Download template')"
                             @click="downloadTemplateFile(template)">
                             <template #icon>
@@ -51,6 +97,7 @@
                             </template>
                         </NcButton>
                         <NcButton
+                            variant="error"
                             :aria-label="t('lettermaker', 'Delete template')"
                             :disabled="!canDeleteTemplate(template)"
                             @click="openDeleteTemplateDialog(template)">
@@ -74,7 +121,7 @@
                 accept=".html,text/html"
                 class="hidden-file-input"
                 @change="handleEnvelopeTemplateFile">
-            <NcButton :disabled="uploadInProgress" @click="openEnvelopeTemplateFilePicker">
+            <NcButton variant="primary" :disabled="uploadInProgress" @click="openEnvelopeTemplateFilePicker">
                 {{ t('lettermaker', 'Upload envelope template') }}
             </NcButton>
             <p v-if="uploadMessage" class="upload-message">{{ uploadMessage }}</p>
@@ -86,14 +133,14 @@
                 <div class="delete-dialog-content">
                     {{ t('lettermaker', 'Do you really want to delete this template?') }}
                     <strong v-if="templateToDelete">
-                        {{ templateToDelete.name }} ({{ templateToDelete.filename }})
+                        {{ templateToDelete.name }}
                     </strong>
                 </div>
                 <template #actions>
                     <NcButton @click="cancelDeleteTemplate">
                         {{ t('lettermaker', 'Cancel') }}
                     </NcButton>
-                    <NcButton type="primary" :disabled="deleteInProgress" @click="confirmDeleteTemplate">
+                    <NcButton variant="primary" :disabled="deleteInProgress" @click="confirmDeleteTemplate">
                         {{ t('lettermaker', 'Confirm') }}
                     </NcButton>
                 </template>
@@ -119,6 +166,21 @@
                         &lt;/style&gt;
                     </code>
                 </p>
+                <p>
+                    <code>
+                        &lt;style&gt;
+                            <ul>
+                                <li>/* @template-type: letter */</li>
+                                <li>/* @template-id: my-custom-letter */</li>
+                                <li>/* @template-name: Custom Letter */</li>
+                                <li>/* @template-height: 297mm */</li>
+                                <li>/* @template-width: 210mm */</li>
+                                <li>/* @signature-max-width: 70mm */</li>
+                                <li>/* @signature-max-height: 25mm */</li>
+                            </ul>
+                        &lt;/style&gt;
+                    </code>
+                </p>
                 <p><strong>{{ t('lettermaker', 'Templates should be named after the template-id+.html') }}</strong></p>
 
                 <p><strong>{{ t('lettermaker', 'Furthermore, within the template file these placeholders should be implemented') }}</strong></p>
@@ -140,11 +202,9 @@
                             </ul>
                     </code>
                 </p>
-
-<NcButton @click="downloadTemplateFile('letter')">{{ t('lettermaker', 'Download sample template') }}</NcButton>
             </NcNoteCard>
             <h4>{{ t('lettermaker', 'Others') }}</h4>
-            <NcButton :disabled="resetInProgress" @click="resetTemplates">{{ t('lettermaker', 'Reset templates') }}</NcButton>
+            <NcButton variant="primary" :disabled="resetInProgress" @click="resetTemplates">{{ t('lettermaker', 'Reset templates') }}</NcButton>
             <br>
             <p>{{ t('lettermaker', 'The standard templates are based on DIN standards but differ in certain aspects. They are provided for guidance purposes only and may vary depending on individual print settings. Therefore, no liability or warranty is assumed.') }}</p>
         </div>

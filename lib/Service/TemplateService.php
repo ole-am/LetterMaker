@@ -7,8 +7,6 @@ use OCP\IConfig;
 class TemplateService
 {
     private const APP_ID = 'lettermaker';
-    private const LETTER_TEMPLATE = 'letter';
-    private const LEGACY_LETTER_TEMPLATE = 'din-5008-letter';
 
     public function __construct(private IConfig $config)
     {
@@ -199,16 +197,20 @@ class TemplateService
         ];
     }
 
-    /**
-     * Get all available templates with their metadata.
-     * Returns array of [id, name, type].
-     *
-     * @return array List of templates with metadata
-     */
+    public function getSignaturePlacement(string $templateName): array
+    {
+        $templatePath = $this->resolveTemplatePath($templateName);
+        $html = $templatePath ? @file_get_contents($templatePath) : false;
+        $css = $html !== false ? $this->extractCss($html) : '';
+
+        return [
+            'maxWidthMm' => $this->extractNumber($css, '@signature-max-width') ?? 50.0,
+            'maxHeightMm' => $this->extractNumber($css, '@signature-max-height') ?? 18.0,
+        ];
+    }
+
     public function getTemplates(): array
     {
-        $this->normalizeLetterTemplates();
-
         $templates = [];
         $templateDir = $this->getTemplatesDir();
 
@@ -241,6 +243,10 @@ class TemplateService
             }
         }
 
+        usort($templates, function ($a, $b) {
+            return $a['order'] <=> $b['order'] ?: strcasecmp($a['name'], $b['name']);
+        });
+
         return $templates;
     }
 
@@ -263,16 +269,41 @@ class TemplateService
         if ($normalized === '' || substr($normalized, -5) !== '.html') {
             return false;
         }
-        if ($normalized === self::LETTER_TEMPLATE . '.html') {
-            return false;
-        }
 
         $path = $this->getTemplatesDir() . '/' . $normalized;
         if (!is_file($path)) {
             return false;
         }
 
+        if (!$this->canDeleteTemplateFile($normalized)) {
+            return false;
+        }
+
         return @unlink($path);
+    }
+
+    /**
+     * A template may only be deleted if at least one other template of the
+     * same @template-type would remain afterwards.
+     */
+    private function canDeleteTemplateFile(string $filename): bool
+    {
+        $html = @file_get_contents($this->getTemplatesDir() . '/' . $filename);
+        if ($html === false) {
+            return false;
+        }
+
+        $type = $this->extractTemplateTypeFromHtml($html);
+        if ($type === null) {
+            return true;
+        }
+
+        $sameTypeCount = count(array_filter(
+            $this->getTemplates(),
+            fn ($template) => $template['type'] === $type
+        ));
+
+        return $sameTypeCount > 1;
     }
 
     public function uploadTemplateHtml($templateUpload, ?string $templateTarget = null): string
@@ -325,9 +356,9 @@ class TemplateService
                 $baseName = 'template';
             }
 
-            $htmlName = $templateType === 'letter' ? self::LETTER_TEMPLATE . '.html' : $baseName . '.html';
+            $htmlName = $baseName . '.html';
             $htmlPath = $this->getTemplatesDir() . '/' . $htmlName;
-            if ($templateType !== 'letter' && is_file($htmlPath)) {
+            if (is_file($htmlPath)) {
                 $htmlName = $baseName . '_' . bin2hex(random_bytes(8)) . '.html';
                 $htmlPath = $this->getTemplatesDir() . '/' . $htmlName;
             }
@@ -340,10 +371,6 @@ class TemplateService
                 if (!copy($tmpPath, $htmlPath)) {
                     throw new \RuntimeException('Failed to copy template HTML.');
                 }
-            }
-
-            if ($templateType === 'letter') {
-                $this->removeAdditionalLetterTemplates(self::LETTER_TEMPLATE . '.html');
             }
 
             return $htmlName;
@@ -408,8 +435,9 @@ class TemplateService
      * - @template-id: name
      * - @template-name: display name
      * - @template-type: type
+     * - @template-order: display/sort order (lower comes first; DIN 5008 = 0)
      *
-     * @return array|null Array with 'id', 'name', 'type' or null if invalid
+     * @return array|null Array with 'id', 'name', 'type', 'order' or null if invalid
      */
     private function extractTemplateMetadata(string $html, string $fallbackId): ?array
     {
@@ -442,10 +470,15 @@ class TemplateService
             $type = strtolower($matches[1]);
         }
 
+        // Extract template-order. Templates without the tag (e.g. custom
+        // uploads) sort after all curated built-in templates.
+        $order = $this->extractNumber($css, '@template-order');
+
         return [
             'id' => $id,
             'name' => $name,
             'type' => $type,
+            'order' => $order !== null ? (int) $order : PHP_INT_MAX,
         ];
     }
 
@@ -564,57 +597,7 @@ class TemplateService
             return $templatePath;
         }
 
-        if ($templateName === self::LETTER_TEMPLATE) {
-            $legacyPath = $templateDir . '/' . self::LEGACY_LETTER_TEMPLATE . '.html';
-            if (!is_file($legacyPath)) {
-                return null;
-            }
-
-            @rename($legacyPath, $templatePath);
-            if (is_file($templatePath)) {
-                return $templatePath;
-            }
-
-            return $legacyPath;
-        }
-
         return null;
-    }
-
-    private function normalizeLetterTemplates(): void
-    {
-        $templateDir = $this->getTemplatesDir();
-        if (!is_dir($templateDir)) {
-            return;
-        }
-
-        $this->resolveTemplatePath(self::LETTER_TEMPLATE);
-        $this->removeAdditionalLetterTemplates(self::LETTER_TEMPLATE . '.html');
-    }
-
-    private function removeAdditionalLetterTemplates(string $keepFilename): void
-    {
-        $templateDir = $this->getTemplatesDir();
-        $entries = @scandir($templateDir);
-        if ($entries === false) {
-            return;
-        }
-
-        foreach ($entries as $entry) {
-            if (substr($entry, -5) !== '.html' || $entry === $keepFilename) {
-                continue;
-            }
-
-            $path = $templateDir . '/' . $entry;
-            $html = @file_get_contents($path);
-            if ($html === false) {
-                continue;
-            }
-
-            if ($this->extractTemplateTypeFromHtml($html) === 'letter') {
-                @unlink($path);
-            }
-        }
     }
 
 }

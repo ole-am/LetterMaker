@@ -52,6 +52,7 @@ Templates are HTML files with metadata embedded in the `<style>` block (as comme
 - `/* @template-type: letter|envelope */`
 - `/* @template-id: ... */`
 - `/* @template-name: ... */`
+- `/* @template-order: ... */`
 
 ### Page Size / Format
 - `/* @template-width: 220mm */`
@@ -64,6 +65,10 @@ Templates are HTML files with metadata embedded in the `<style>` block (as comme
 - `/* @stamp-width: 54.6 */`
 - `/* @stamp-height: 45.5 */`
 - `/* @stamp-rotation: -90 */` *(optional)*
+
+### Signature Placement (letters only, optional)
+- `/* @signature-max-width: 50mm */`
+- `/* @signature-max-height: 18mm */`
 
 ### Placeholders
 

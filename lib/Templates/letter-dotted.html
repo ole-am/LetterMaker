@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Letter</title>
+    <style>
+        /* @template-type: letter */
+        /* @template-id: letter-dotted */
+        /* @template-name: Dotted */
+        /* @template-order: 50 */
+        /* @template-height: 297mm */
+        /* @template-width: 210mm */
+
+        /* @signature-max-width: 50mm */
+        /* @signature-max-height: 18mm */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Liberation Sans', Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            margin: 0;
+            width: 210mm;
+            height: 297mm;
+            position: relative;
+            color: #000;
+            overflow: hidden;
+        }
+
+        .foldingmark-top,
+        .foldingmark-bottom,
+        .foldingmark-middle {
+            position: absolute;
+            left: 0;
+            width: 5mm;
+            height: 0.5mm;
+            background: black;
+        }
+
+        .foldingmark-top {
+            top: 100mm;
+        }
+
+        .foldingmark-bottom {
+            top: 205mm;
+        }
+
+        .foldingmark-middle {
+            top: 148mm;
+        }
+
+        .sender {
+            position: absolute;
+            left: 25mm;
+            top: 55mm;
+            font-size: 8pt;
+            line-height: 1.2;
+            width: 85mm;
+        }
+
+        .recipient {
+            position: absolute;
+            left: 25mm;
+            top: 63.5mm;
+            font-size: 12pt;
+            line-height: 6mm;
+            width: 85mm;
+        }
+
+        .date {
+            position: absolute;
+            top: 95mm;
+            right: 25mm;
+            font-size: 11pt;
+        }
+
+        .content {
+            position: absolute;
+            top: 105mm;
+            left: 25mm;
+            right: 20mm;
+            width: auto;
+        }
+
+        .subject {
+            font-weight: bold;
+            margin-bottom: 15mm;
+        }
+
+        .content p {
+            margin-bottom: 5mm;
+        }
+
+        /* Note: the original design used a CSS radial-gradient tiled via
+           background-size to create the dot grid. mPDF (the PDF renderer
+           used here) renders CSS gradients as a single shape stretched
+           across the element instead of tiling them, and it also ignores
+           SVG images used as a CSS background-image, so the grid is baked
+           into an inline SVG (8x4 dots, 4mm pitch) placed as an <img>
+           instead. */
+        .grid {
+            position: absolute;
+            top: 20mm;
+            left: 25mm;
+            width: 32mm;
+            height: 16mm;
+        }
+
+        .grid img {
+            display: block;
+            width: 32mm;
+            height: 16mm;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="foldingmark-top"></div>
+    <div class="foldingmark-bottom"></div>
+    <div class="foldingmark-middle"></div>
+    <div class="grid"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMm1tIiBoZWlnaHQ9IjE2bW0iIHZpZXdCb3g9IjAgMCAzMiAxNiI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjAuNSIgZmlsbD0iIzlhOWE5MiIvPjxjaXJjbGUgY3g9IjYiIGN5PSIyIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIxMCIgY3k9IjIiIHI9IjAuNSIgZmlsbD0iIzlhOWE5MiIvPjxjaXJjbGUgY3g9IjE0IiBjeT0iMiIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIyIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIyMiIgY3k9IjIiIHI9IjAuNSIgZmlsbD0iIzlhOWE5MiIvPjxjaXJjbGUgY3g9IjI2IiBjeT0iMiIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIyIiBjeT0iNiIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iNiIgY3k9IjYiIHI9IjAuNSIgZmlsbD0iIzlhOWE5MiIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNiIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMTQiIGN5PSI2IiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjYiIHI9IjAuNSIgZmlsbD0iIzlhOWE5MiIvPjxjaXJjbGUgY3g9IjIyIiBjeT0iNiIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMjYiIGN5PSI2IiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjYiIHI9IjAuNSIgZmlsbD0iIzlhOWE5MiIvPjxjaXJjbGUgY3g9IjIiIGN5PSIxMCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iNiIgY3k9IjEwIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjEwIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjEwIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIyMiIgY3k9IjEwIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjEwIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjEwIiByPSIwLjUiIGZpbGw9IiM5YTlhOTIiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMTQiIHI9IjAuNSIgZmlsbD0iIzlhOWE5MiIvPjxjaXJjbGUgY3g9IjYiIGN5PSIxNCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMTAiIGN5PSIxNCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMTQiIGN5PSIxNCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxNCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMjIiIGN5PSIxNCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMjYiIGN5PSIxNCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIxNCIgcj0iMC41IiBmaWxsPSIjOWE5YTkyIi8+PC9zdmc+" alt=""></div>
+
+
+    <div class="sender">
+        {sender_name} · {sender_street} · {sender_zip} {sender_city}
+    </div>
+
+    <div class="recipient">
+        {recipient_name}<br>
+        {recipient_info}<br>
+        {recipient_street}<br>
+        {recipient_zip} {recipient_city}
+    </div>
+
+    <div class="date">
+        {date}
+    </div>
+
+    <div class="content">
+        <div class="subject">
+            {subject}
+        </div>
+
+        {lettertext_html}
+
+    </div>
+
+</body>
+</html>

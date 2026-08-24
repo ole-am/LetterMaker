@@ -7,6 +7,7 @@ use OCA\LetterMaker\Service\TemplateRendererService;
 use OCA\LetterMaker\Service\StampService;
 use OCA\LetterMaker\Service\TempDirService;
 use OCA\LetterMaker\Service\PdfService;
+use OCA\LetterMaker\Service\UserPresetService;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -59,6 +60,12 @@ class Application extends App implements IBootstrap
                 $container->get(TemplateRendererService::class),
                 $container->get(StampService::class),
                 $container->get(TempDirService::class)
+            );
+        });
+
+        $context->registerService(UserPresetService::class, function ($container) {
+            return new UserPresetService(
+                $container->get(IAppData::class)
             );
         });
     }

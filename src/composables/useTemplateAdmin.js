@@ -21,6 +21,7 @@ export function useTemplateAdmin() {
     const uploadMessage = ref('')
 
     const envelopeTemplates = computed(() => templates.value.filter((template) => template.type === 'envelope'))
+    const letterTemplates = computed(() => templates.value.filter((template) => template.type === 'letter'))
 
     function canDeleteTemplate(template) {
         return Boolean(template?.type) && templates.value.filter((entry) => entry.type === template.type).length > 1
@@ -91,7 +92,7 @@ export function useTemplateAdmin() {
             resetTemplateInput(fileInputRef)
             await loadTemplates()
             if (isLetterTemplate) {
-                uploadMessage.value = t('lettermaker', 'The current letter template has been changed')
+                uploadMessage.value = t('lettermaker', 'The letter template has been uploaded')
             }
         } catch (error) {
             console.error('Failed to upload template HTML:', error)
@@ -147,9 +148,7 @@ export function useTemplateAdmin() {
     }
 
     async function downloadTemplateFile(template) {
-        const filename = typeof template === 'string'
-            ? template === 'letter' ? 'letter.html' : template
-            : template?.filename
+        const filename = template?.filename
         if (!filename) {
             return
         }
@@ -168,6 +167,7 @@ export function useTemplateAdmin() {
         deleteDialogOpen,
         templateToDelete,
         envelopeTemplates,
+        letterTemplates,
         deleteInProgress,
         uploadInProgress,
         resetInProgress,
